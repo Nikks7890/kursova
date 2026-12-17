@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: course_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - backup_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backup:
+    build: ./backup
+    container_name: course_backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: ${DB_NAME}
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: 7
+      REPLICA_DIRS: /replica1
+      TZ: Europe/Kyiv
+      RCLONE_CONFIG_CLOUD_TYPE: s3
+      RCLONE_CONFIG_CLOUD_PROVIDER: AWS
+      RCLONE_CONFIG_CLOUD_ACCESS_KEY_ID: ${CLOUD_KEY_ID}
+      RCLONE_CONFIG_CLOUD_SECRET_ACCESS_KEY: ${CLOUD_KEY}
+      RCLONE_CONFIG_CLOUD_REGION: ${CLOUD_REGION}
+      RCLONE_CONFIG_CLOUD_NO_CHECK_BUCKET: "true"
+      CLOUD_REMOTE: cloud:${CLOUD_BUCKET}/db-backups
+    volumes:
+      - ./backups:/backups
+      - ./replica1:/replica1
+    networks:
+      - backup_net
+
+  webapp:
+    build: ./webapp
+    container_name: course_webapp
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      PGHOST: postgres
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: ${DB_NAME}
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: 7
+      REPLICA_DIRS: /replica1
+      TZ: Europe/Kyiv
+      RCLONE_CONFIG_CLOUD_TYPE: s3
+      RCLONE_CONFIG_CLOUD_PROVIDER: AWS
+      RCLONE_CONFIG_CLOUD_ACCESS_KEY_ID: ${CLOUD_KEY_ID}
+      RCLONE_CONFIG_CLOUD_SECRET_ACCESS_KEY: ${CLOUD_KEY}
+      RCLONE_CONFIG_CLOUD_REGION: ${CLOUD_REGION}
+      RCLONE_CONFIG_CLOUD_NO_CHECK_BUCKET: "true"
+      CLOUD_REMOTE: cloud:${CLOUD_BUCKET}/db-backups
+    volumes:
+      - ./backups:/backups       
+      - ./backup/scripts:/scripts
+      - ./backup/.gpg-passphrase:/scripts/.gpg-passphrase 
+      - ./replica1:/replica1
+    networks:
+      - backup_net
+
+volumes:
+  pg_data:
+
+networks:
+  backup_net:
+    driver: bridge

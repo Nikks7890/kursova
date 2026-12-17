@@ -1,0 +1,10 @@
+.env
+.gpg-passphrase
+rclone.conf
+venv/
+__pycache__/
+backups/
+replica1/
+*.log
+*.sql.gz.gpg
+*.sha256

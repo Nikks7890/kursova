@@ -1,0 +1,37 @@
+    <!DOCTYPE html>
+    <html lang="uk">
+    <head>
+        <meta charset="UTF-8">
+        <title>Моя історія</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <div class="container">
+            <h1>Моя історія дій</h1>
+            <div class="top-actions">
+                <a href="/" class="btn btn-logs">Назад до панелі</a>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>Час</th><th>Дія</th><th>Файл</th></tr>
+                </thead>
+                <tbody>
+                    {% for ts, user, action, filename in rows %}
+                    <tr>
+                        <td>{{ ts }}</td>
+                        <td>
+                            {% if action == 'create' %}Створено копію
+                            {% elif action == 'restore' %}Відновлено базу
+                            {% elif action == 'delete' %}Видалено копію
+                            {% else %}{{ action }}{% endif %}
+                        </td>
+                        <td style="font-family: monospace;">{{ filename }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align:center;">Дій поки немає</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </body>
+    </html>

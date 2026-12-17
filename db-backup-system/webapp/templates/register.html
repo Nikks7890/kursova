@@ -1,0 +1,28 @@
+    <!DOCTYPE html>
+    <html lang="uk">
+    <head>
+        <meta charset="UTF-8">
+        <title>Реєстрація</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <div class="container" style="max-width: 420px;">
+            <h1>Реєстрація</h1>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+            <form method="POST" action="/register">
+                <input type="text" name="username" placeholder="Логін (3–50 символів)" required
+                       style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;">
+                <input type="password" name="password" placeholder="Пароль (від 6 символів)" required
+                       style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;">
+                <input type="password" name="confirm" placeholder="Повторіть пароль" required
+                       style="width:100%; padding:12px; margin-bottom:16px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;">
+                <button type="submit" class="btn btn-create" style="width:100%;">Зареєструватись</button>
+            </form>
+            <p style="text-align:center; margin-top:16px;">Вже є акаунт? <a href="/login">Увійти</a></p>
+        </div>
+    </body>
+    </html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Логи системи</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1> Логи роботи системи</h1>
+        <a href="/" class="btn-back">Назад до панелі</a>
+        <div class="log-box">{{ logs }}</div>
+    </div>
+</body>
+</html>

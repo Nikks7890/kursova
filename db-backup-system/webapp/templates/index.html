@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель управління бекапами</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Система резервного копіювання БД</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Блок статистики -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-title">Всього бекапів</div>
+                <div class="stat-value">{{ stats.count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Загальний розмір</div>
+                <div class="stat-value">{{ stats.total_size }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Останній бекап</div>
+                <div class="stat-value" style="font-size: 16px; padding-top: 5px;">{{ stats.last_backup }}</div>
+            </div>
+        </div>
+
+        <!-- Кнопки дій -->
+        <div class="top-actions">
+            <form action="/create" method="POST" style="margin: 0;">
+                <button type="submit" class="btn btn-create">Створити новий бекап</button>
+            </form>
+            <a href="/logs" class="btn btn-logs">Переглянути логи</a>
+            <a href="/history" class="btn btn-history">Моя історія</a>
+            <span class="user-label">Ви увійшли як <b>{{ session.username }}</b></span>
+            <form action="/logout" method="POST" style="margin: 0;">
+                <button type="submit" class="btn btn-logout">Вийти</button>
+            </form>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Ім'я файлу</th>
+                    <th>Розмір</th>
+                    <th>Дата створення</th>
+                    <th>Створив</th>
+                    <th>Статус</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for backup in backups %}
+                <tr>
+                    <td class="file-name">{{ backup.name }}</td>
+                    <td style="white-space: nowrap;">{{ backup.size }}</td>
+                    <td style="white-space: nowrap;">{{ backup.date }}</td>
+                    <td>{{ backup.owner }}</td>
+                    <td>
+                        {% if backup.is_encrypted %}
+                            <span class="badge badge-encrypted">Зашифровано</span>
+                        {% else %}
+                            <span class="badge badge-normal">Відкритий</span>
+                        {% endif %}
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <!-- Кнопка Відновити -->
+                        <form action="/restore/{{ backup.name }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-restore" onclick="return confirm('Відновити базу з цього файлу?')">Відновити</button>
+                        </form>
+                        <!-- Кнопка Перевірити контрольну суму -->
+                        <form action="/verify/{{ backup.name }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-verify">Перевірити</button>
+                        </form>
+                        <!-- Кнопка Завантажити -->
+                        <a href="/download/{{ backup.name }}" class="btn btn-sm btn-download" title="Завантажити">Завантажити</a>
+                        <!-- Кнопка Видалити -->
+                        <form action="/delete/{{ backup.name }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-delete" onclick="return confirm('Ви впевнені, що хочете ВИДАЛИТИ цей бекап?')">Видалити</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-row">Бекапів поки немає.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
